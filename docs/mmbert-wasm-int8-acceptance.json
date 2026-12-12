@@ -1,0 +1,57 @@
+{
+  "n_videos": 50,
+  "n_windows": 174,
+  "pytorch_50": {
+    "threshold": 0.9,
+    "videos": 50,
+    "cue_precision": 0.9777,
+    "cue_recall": 0.9497,
+    "cue_f1": 0.9635,
+    "span_precision_50": 0.7111,
+    "span_recall_50": 0.8889,
+    "span_f1_50": 0.7901,
+    "span_precision_75": 0.6,
+    "span_recall_75": 0.75,
+    "span_f1_75": 0.6667,
+    "boundary_mae_sec": 3.819,
+    "clean_videos": 15,
+    "clean_fp_videos": 1,
+    "clean_fp_rate": 0.0667
+  },
+  "webgpu_variants": {
+    "int8": {
+      "loadSeconds": 2.45,
+      "latency_ms": {
+        "p50": 1899,
+        "p95": 2021.2,
+        "mean": 1657.9,
+        "min": 61,
+        "max": 2124.6
+      },
+      "prob_diff_vs_pt": {
+        "mean_abs": 0.00348,
+        "max_abs": 0.88507,
+        "nans": 0
+      },
+      "eval_at_0.90": {
+        "threshold": 0.9,
+        "videos": 50,
+        "cue_precision": 0.9866,
+        "cue_recall": 0.9418,
+        "cue_f1": 0.9637,
+        "span_precision_50": 0.7273,
+        "span_recall_50": 0.8889,
+        "span_f1_50": 0.8,
+        "span_precision_75": 0.5909,
+        "span_recall_75": 0.7222,
+        "span_f1_75": 0.65,
+        "boundary_mae_sec": 3.98,
+        "clean_videos": 15,
+        "clean_fp_videos": 0,
+        "clean_fp_rate": 0.0
+      },
+      "cue_f1_diff_pp_vs_pt": 0.02,
+      "span_f1_diff_pp_vs_pt": 0.99
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "cue_aggregation": "mean",
+  "threshold_target": "cue",
+  "merge_gap_seconds": 2.0,
+  "min_duration_seconds": 5.0,
+  "window_size": 1024,
+  "window_overlap": 128,
+  "cue_separator": "\n",
+  "stitch_policy": "bidirectional_max_margin",
+  "recommended_threshold": 0.90,
+  "conservative_threshold": 0.95,
+  "max_span_f1_threshold": 0.85,
+  "labels": {
+    "0": "non_sponsor",
+    "1": "sponsor"
+  }
+}

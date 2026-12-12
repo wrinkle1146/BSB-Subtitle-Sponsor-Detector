@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <title>mmBERT WebGPU Acceptance</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "@huggingface/transformers": "/webgpu_eval/node_modules/@huggingface/transformers/dist/transformers.js",
+        "onnxruntime-web": "/webgpu_eval/node_modules/onnxruntime-web/dist/ort.all.bundle.min.mjs"
+      }
+    }
+  </script>
+  <script type="module" src="./eval.mjs"></script>
+</head>
+<body>
+  <h1>mmBERT-base WebGPU Acceptance (50 Test Videos)</h1>
+  <pre id="out">starting…</pre>
+</body>
+</html>

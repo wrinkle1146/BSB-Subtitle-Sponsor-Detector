@@ -1,0 +1,46 @@
+# Local-only documentation & raw/processed subtitle data (never track in git)
+/docs/*
+# ...except the metric reports that back the numbers published in README.md / model cards:
+!/docs/mmbert-eval-report.json
+!/docs/mmbert-train-history.json
+!/docs/mmbert-webgpu-acceptance.json
+!/docs/mmbert-wasm-int8-acceptance.json
+/data/
+*design*.md
+
+# Credentials & personal cookies
+*cookies*.txt
+*.cookie
+.env
+
+# Model weights, checkpoints & ONNX binaries (publish to HuggingFace Hub instead)
+/checkpoints/
+/export/
+/dist/
+*.onnx
+*.onnx_data*
+*.safetensors
+*.pt
+*.bin
+
+# Node / WebGPU test caches & artifacts
+.pnpm-store/
+node_modules/
+webgpu_eval/ort130/
+webgpu_eval/.profile*/
+webgpu_eval/test50.json
+webgpu_eval/webgpu-raw.json
+webgpu_eval/webgpu-acceptance.json
+webgpu_eval/wasm-*.json
+
+# Python / training logs / OS
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+*.log
+*.npz
+*.pkl
+.DS_Store
+Thumbs.db
