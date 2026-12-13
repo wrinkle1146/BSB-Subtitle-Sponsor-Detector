@@ -3,128 +3,89 @@
   "n_windows": 174,
   "pytorch_50": {
     "threshold": 0.9,
-    "cue": {
-      "p": 0.9777,
-      "r": 0.9497,
-      "f1": 0.9635,
-      "tp": 963,
-      "fp": 22,
-      "fn": 51
-    },
-    "span_iou50": {
-      "p": 0.7111,
-      "r": 0.8889,
-      "f1": 0.7901,
-      "tp": 32,
-      "fp": 13,
-      "fn": 4
-    },
-    "span_iou75": {
-      "p": 0.6,
-      "r": 0.75,
-      "f1": 0.6667,
-      "tp": 27,
-      "fp": 18,
-      "fn": 9
-    },
-    "boundary_mae_s": 3.819,
-    "clean_fp_rate": 0.0667,
-    "clean_fp_videos": "1/15"
+    "videos": 50,
+    "cue_precision": 0.9869,
+    "cue_recall": 0.9625,
+    "cue_f1": 0.9745,
+    "span_precision_50": 0.7442,
+    "span_recall_50": 0.8889,
+    "span_f1_50": 0.8101,
+    "span_precision_75": 0.6279,
+    "span_recall_75": 0.75,
+    "span_f1_75": 0.6835,
+    "boundary_mae_sec": 3.523,
+    "clean_videos": 15,
+    "clean_fp_videos": 0,
+    "clean_fp_rate": 0.0
   },
   "webgpu_variants": {
     "q4f16": {
-      "loadSeconds": 2.07,
+      "loadSeconds": 1.53,
       "latency_ms": {
-        "p50": 43.9,
-        "p95": 45.9,
-        "mean": 44.4,
-        "min": 41.9,
-        "max": 79
+        "p50": 24.8,
+        "p95": 34.9,
+        "mean": 25.8,
+        "min": 23,
+        "max": 60.5
       },
       "prob_diff_vs_pt": {
-        "mean_abs": 0.00165,
-        "max_abs": 0.76632,
+        "mean_abs": 0.00075,
+        "max_abs": 0.62348,
         "nans": 0
       },
       "eval_at_0.90": {
         "threshold": 0.9,
-        "cue": {
-          "p": 0.9787,
-          "r": 0.9507,
-          "f1": 0.9645,
-          "tp": 964,
-          "fp": 21,
-          "fn": 50
-        },
-        "span_iou50": {
-          "p": 0.7442,
-          "r": 0.8889,
-          "f1": 0.8101,
-          "tp": 32,
-          "fp": 11,
-          "fn": 4
-        },
-        "span_iou75": {
-          "p": 0.6279,
-          "r": 0.75,
-          "f1": 0.6835,
-          "tp": 27,
-          "fp": 16,
-          "fn": 9
-        },
-        "boundary_mae_s": 3.925,
-        "clean_fp_rate": 0.0,
-        "clean_fp_videos": "0/15"
+        "videos": 50,
+        "cue_precision": 0.9869,
+        "cue_recall": 0.9645,
+        "cue_f1": 0.9756,
+        "span_precision_50": 0.7442,
+        "span_recall_50": 0.8889,
+        "span_f1_50": 0.8101,
+        "span_precision_75": 0.6279,
+        "span_recall_75": 0.75,
+        "span_f1_75": 0.6835,
+        "boundary_mae_sec": 3.498,
+        "clean_videos": 15,
+        "clean_fp_videos": 0,
+        "clean_fp_rate": 0.0
       },
-      "cue_f1_diff_pp_vs_pt": 0.1,
-      "span_f1_diff_pp_vs_pt": 2.0
+      "cue_f1_diff_pp_vs_pt": 0.11,
+      "span_f1_diff_pp_vs_pt": 0.0
     },
     "fp16": {
-      "loadSeconds": 3.2,
+      "loadSeconds": 2.13,
       "latency_ms": {
-        "p50": 44.5,
-        "p95": 46.1,
-        "mean": 45,
-        "min": 42.5,
-        "max": 106.8
+        "p50": 23.4,
+        "p95": 26.7,
+        "mean": 24.2,
+        "min": 21.8,
+        "max": 65.5
       },
       "prob_diff_vs_pt": {
-        "mean_abs": 0.0006,
-        "max_abs": 0.33436,
+        "mean_abs": 0.00032,
+        "max_abs": 0.14822,
         "nans": 0
       },
       "eval_at_0.90": {
         "threshold": 0.9,
-        "cue": {
-          "p": 0.9837,
-          "r": 0.9507,
-          "f1": 0.9669,
-          "tp": 964,
-          "fp": 16,
-          "fn": 50
-        },
-        "span_iou50": {
-          "p": 0.7442,
-          "r": 0.8889,
-          "f1": 0.8101,
-          "tp": 32,
-          "fp": 11,
-          "fn": 4
-        },
-        "span_iou75": {
-          "p": 0.6279,
-          "r": 0.75,
-          "f1": 0.6835,
-          "tp": 27,
-          "fp": 16,
-          "fn": 9
-        },
-        "boundary_mae_s": 3.819,
-        "clean_fp_rate": 0.0,
-        "clean_fp_videos": "0/15"
+        "videos": 50,
+        "cue_precision": 0.9869,
+        "cue_recall": 0.9635,
+        "cue_f1": 0.975,
+        "span_precision_50": 0.7442,
+        "span_recall_50": 0.8889,
+        "span_f1_50": 0.8101,
+        "span_precision_75": 0.6279,
+        "span_recall_75": 0.75,
+        "span_f1_75": 0.6835,
+        "boundary_mae_sec": 3.522,
+        "clean_videos": 15,
+        "clean_fp_videos": 0,
+        "clean_fp_rate": 0.0
       },
-      "cue_f1_diff_pp_vs_pt": 0.34,
-      "span_f1_diff_pp_vs_pt": 2.0
+      "cue_f1_diff_pp_vs_pt": 0.05,
+      "span_f1_diff_pp_vs_pt": 0.0
     }
   }
 }

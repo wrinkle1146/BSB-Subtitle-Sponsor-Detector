@@ -1,4 +1,4 @@
-"""Pack raw cues.jsonl + splits.json into fixed 1024-token windows for mmBERT-base."""
+"""Pack raw cues.jsonl + splits.json into fixed 1024-token windows for mmBERT-small."""
 import argparse
 import bisect
 import json
@@ -9,7 +9,7 @@ import numpy as np
 from transformers import AutoTokenizer
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_MODEL = "jhu-clsp/mmBERT-base"
+DEFAULT_MODEL = "jhu-clsp/mmBERT-small"
 SEQ_LEN = 1024
 OVERLAP = 128
 STRIDE = SEQ_LEN - OVERLAP

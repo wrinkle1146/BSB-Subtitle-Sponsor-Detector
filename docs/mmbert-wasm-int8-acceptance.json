@@ -4,54 +4,54 @@
   "pytorch_50": {
     "threshold": 0.9,
     "videos": 50,
-    "cue_precision": 0.9777,
-    "cue_recall": 0.9497,
-    "cue_f1": 0.9635,
-    "span_precision_50": 0.7111,
+    "cue_precision": 0.9869,
+    "cue_recall": 0.9625,
+    "cue_f1": 0.9745,
+    "span_precision_50": 0.7442,
     "span_recall_50": 0.8889,
-    "span_f1_50": 0.7901,
-    "span_precision_75": 0.6,
+    "span_f1_50": 0.8101,
+    "span_precision_75": 0.6279,
     "span_recall_75": 0.75,
-    "span_f1_75": 0.6667,
-    "boundary_mae_sec": 3.819,
+    "span_f1_75": 0.6835,
+    "boundary_mae_sec": 3.523,
     "clean_videos": 15,
-    "clean_fp_videos": 1,
-    "clean_fp_rate": 0.0667
+    "clean_fp_videos": 0,
+    "clean_fp_rate": 0.0
   },
   "webgpu_variants": {
     "int8": {
-      "loadSeconds": 2.45,
+      "loadSeconds": 1.63,
       "latency_ms": {
-        "p50": 1899,
-        "p95": 2021.2,
-        "mean": 1657.9,
-        "min": 61,
-        "max": 2124.6
+        "p50": 848.3,
+        "p95": 1189.5,
+        "mean": 778.3,
+        "min": 24.6,
+        "max": 1211.5
       },
       "prob_diff_vs_pt": {
-        "mean_abs": 0.00348,
-        "max_abs": 0.88507,
+        "mean_abs": 0.00055,
+        "max_abs": 0.93107,
         "nans": 0
       },
       "eval_at_0.90": {
         "threshold": 0.9,
         "videos": 50,
-        "cue_precision": 0.9866,
-        "cue_recall": 0.9418,
-        "cue_f1": 0.9637,
-        "span_precision_50": 0.7273,
+        "cue_precision": 0.9868,
+        "cue_recall": 0.9615,
+        "cue_f1": 0.974,
+        "span_precision_50": 0.7442,
         "span_recall_50": 0.8889,
-        "span_f1_50": 0.8,
-        "span_precision_75": 0.5909,
-        "span_recall_75": 0.7222,
-        "span_f1_75": 0.65,
-        "boundary_mae_sec": 3.98,
+        "span_f1_50": 0.8101,
+        "span_precision_75": 0.6279,
+        "span_recall_75": 0.75,
+        "span_f1_75": 0.6835,
+        "boundary_mae_sec": 3.544,
         "clean_videos": 15,
         "clean_fp_videos": 0,
         "clean_fp_rate": 0.0
       },
-      "cue_f1_diff_pp_vs_pt": 0.02,
-      "span_f1_diff_pp_vs_pt": 0.99
+      "cue_f1_diff_pp_vs_pt": -0.05,
+      "span_f1_diff_pp_vs_pt": 0.0
     }
   }
 }

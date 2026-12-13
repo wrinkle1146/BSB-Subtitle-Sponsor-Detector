@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "bsb-detector"
 version = "0.1.0"
-description = "Client-side WebGPU sponsor segment detection in Bilibili video subtitles using mmBERT-base"
+description = "Client-side WebGPU sponsor segment detection in Bilibili video subtitles using mmBERT-small"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11,<3.14"

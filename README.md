@@ -1,12 +1,12 @@
-# BSB Subtitle Sponsor Detector (`mmBERT-base`)
+# BSB Subtitle Sponsor Detector (`mmBERT-small`)
 
-In-browser sponsor segment detector for Bilibili video subtitles, powered by fine-tuned [`jhu-clsp/mmBERT-base`](https://huggingface.co/jhu-clsp/mmBERT-base) (0.31B bidirectional ModernBERT encoder) and hybrid quantized ONNX (`232.3 MB`) running on WebGPU via `@huggingface/transformers`.
+In-browser sponsor segment detector for Bilibili video subtitles, powered by fine-tuned [`jhu-clsp/mmBERT-small`](https://huggingface.co/jhu-clsp/mmBERT-small) (0.14B bidirectional ModernBERT encoder) and hybrid quantized ONNX (`102.6 MB`) running on WebGPU or WASM via `@huggingface/transformers`.
 
 | | |
 | --- | --- |
 | **Model weights** (ONNX, MIT) | <https://huggingface.co/wrinkle1146/BSB-Subtitle-Sponsor-Detector> |
 | **Labels dataset** (CC BY-NC-SA 4.0, no subtitle text) | <https://huggingface.co/datasets/wrinkle1146/BSB-Subtitle-Sponsor-Detector> |
-| **Base model** | <https://huggingface.co/jhu-clsp/mmBERT-base> |
+| **Base model** | <https://huggingface.co/jhu-clsp/mmBERT-small> |
 
 ## Benchmark Summary (1,363 Held-Out Test Videos)
 
@@ -14,24 +14,26 @@ Evaluated with sliding windows (`window_size=1024`, `overlap=128`), `bidirection
 
 | Metric | `@thr = 0.90` (Recommended) | `@thr = 0.85` (Balanced) | `@thr = 0.95` (Conservative) |
 | --- | ---: | ---: | ---: |
-| **Cue F1** | `0.9365` | — | — |
-| **Span F1 @ IoU 0.50 (All)** | `0.8073` | `0.8128` | `0.8055` |
-| **Span F1 @ IoU 0.50 (`bili_cc`)** | `0.8607` | — | `0.8612` |
-| **Span F1 @ IoU 0.50 (`whisper`)** | `0.6555` | — | — |
-| **Span F1 @ IoU 0.75 (All / `bili_cc`)** | `0.7142` / `0.8019` | — | — |
-| **Boundary MAE** | `2.88 s` (`2.25 s` on `bili_cc`) | — | — |
-| **Clean-Video False Positive Rate** | `1.27%` (`4 / 314`) | `1.59%` (`5 / 314`) | `0.96%` (`3 / 314`) |
+| **Cue F1** (`P / R`) | `0.9328` (`0.9759 / 0.8933`) | `0.9359` | `0.9250` |
+| **Span F1 @ IoU 0.50 (All)** | `0.8239` | `0.8268` | `0.8187` |
+| **Span F1 @ IoU 0.50 (`bili_cc`)** | `0.8782` | — | `0.8748` |
+| **Span F1 @ IoU 0.50 (`whisper`)** | `0.6712` | — | `0.6622` |
+| **Span F1 @ IoU 0.75 (All / `bili_cc`)** | `0.7292` / `0.8170` | `0.7316` | `0.7198` / `0.8094` |
+| **Boundary MAE** | `2.755 s` (`2.144 s` on `bili_cc`) | `2.749 s` | `2.995 s` |
+| **Clean-Video False Positive Rate** | `0.64%` (`2 / 314`) | `0.64%` (`2 / 314`) | `0.64%` (`2 / 314`) |
+
+> Compared against our prior [`jhu-clsp/mmBERT-base`](https://huggingface.co/jhu-clsp/mmBERT-base) baseline (`Span F1@0.5 = 0.8073`, `clean FP = 4/314`), `mmBERT-small` reduces backbone overfitting (`110M → 42M` backbone params), raises `Span F1@0.5` by **`+1.66 pp`**, halves clean-video false positives, and shrinks ONNX footprint by **~55%**.
 
 ### Chrome Browser Runtimes (50-Video Acceptance)
 
 | Variant / Backend | Artifact Size | Load Time | Latency (`p50 / p95`) | Mean `\|Δp\|` vs PyTorch | Cue / Span F1@0.5 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `q4f16` · WebGPU (RTX 5070 Ti, `seq=1024`) | `232.3 MB` | `2.07 s` | `43.9 / 45.9 ms` | `0.00165` | `0.9645 / 0.8101` |
-| `fp16` · WebGPU (RTX 5070 Ti, `seq=1024`) | `615.8 MB` | `3.20 s` | `44.5 / 46.1 ms` | `0.00060` | `0.9669 / 0.8101` |
-| `int8` · WASM 4-thread SIMD (`COOP/COEP`, dynamic `vlen`) | `367.6 MB` | `2.45 s` | `1,899 / 2,021 ms` | `0.00348` | `0.9637 / 0.8000` |
+| `q4f16` · WebGPU (RTX 4070 Ti, `seq=1024`) | `102.6 MB` | `1.53 s` | `24.8 / 34.9 ms` | `0.00075` | `0.9756 / 0.8101` |
+| `fp16` · WebGPU (RTX 4070 Ti, `seq=1024`) | `282.0 MB` | `2.13 s` | `23.4 / 26.7 ms` | `0.00032` | `0.9750 / 0.8101` |
+| `int8` · WASM 4-thread SIMD (`COOP/COEP`, dynamic `vlen`) | `171.2 MB` | `1.63 s` | `848.3 / 1,189.5 ms` | `0.00055` | `0.9740 / 0.8101` |
 
-> - Pure 4-bit RTN quantization of ModernBERT's 110M GeGLU/Wqkv backbone severely degrades accuracy (`Cue F1 = 0.011`). For WebGPU (`q4f16`), compressing only `tok_embeddings` (`Gather`) to 4-bit and keeping backbone `MatMul`s in 8-bit `MatMulNBits` cuts size to `232.3 MB` with negligible drift.
-> - Because ORT WASM lacks `GatherBlockQuantized`, `model_int8.onnx` uses standard `ai.onnx` `DynamicQuantizeLinear` + `MatMulInteger` (`QUInt8`, per-channel) while keeping GeGLU `mlp/Wo` projections and `classifier` in `fp32` (preventing outlier collapse: `Span F1@0.5` `0.8000` vs `0.7632` for a uniform-int8 variant — that ablation run is not published in this repository; `0/15` clean FP).
+> - Pure 4-bit RTN quantization of ModernBERT's GeGLU/Wqkv backbone degrades accuracy. For WebGPU (`q4f16`), compressing only `tok_embeddings` (`Gather`) to 4-bit and keeping backbone `MatMul`s in 8-bit `MatMulNBits` cuts size to `102.6 MB` (`97.8 MiB`) with minimal drift (`0.00075`).
+> - Because ORT WASM lacks `GatherBlockQuantized`, `model_int8.onnx` uses standard `ai.onnx` `DynamicQuantizeLinear` + `MatMulInteger` (`QUInt8`, per-channel) while keeping GeGLU `mlp/Wo` projections and `classifier` in `fp32` (`mean |Δp| = 0.00055`, `0 / 15` clean FP, zero accuracy loss vs PyTorch).
 
 ---
 
@@ -41,7 +43,12 @@ Evaluated with sliding windows (`window_size=1024`, `overlap=128`), `bidirection
 .
 ├── configs/
 │   ├── postprocess.json           # Canonical windowing, stitching & threshold contract
-│   └── train.yaml                 # mmBERT-base full-FT hyperparameters
+│   └── train.yaml                 # mmBERT-small full-FT hyperparameters
+├── docs/                          # Published metric JSONs backing README & HF model card
+│   ├── mmbert-eval-report.json
+│   ├── mmbert-train-history.json
+│   ├── mmbert-wasm-int8-acceptance.json
+│   └── mmbert-webgpu-acceptance.json
 ├── scripts/
 │   └── prepare_hf_release.py      # Stage Hugging Face Model / Dataset Hub uploads locally
 ├── src/bsb_detector/
@@ -53,11 +60,11 @@ Evaluated with sliding windows (`window_size=1024`, `overlap=128`), `bidirection
 │   │   └── prepare_windows.py     # Sliding-window tokenizer packer -> data/packed/
 │   ├── model/
 │   │   ├── postprocess.py         # Bidirectional max-margin stitching & span evaluation
-│   │   ├── train.py               # Full-parameter bf16 training on mmBERT-base
+│   │   ├── train.py               # Full-parameter bf16 training on mmBERT-small
 │   │   └── evaluate.py            # Validation/test sweep, source buckets & FP audit
 │   └── export/
 │       └── export_onnx.py         # Torch -> ONNX fp32 / fp16 / int8 (WASM) / hybrid q4f16 exporter
-├── webgpu_eval/                   # Real Chrome WebGPU harness via @huggingface/transformers
+├── webgpu_eval/                   # Real Chrome WebGPU/WASM harness via @huggingface/transformers
 │   ├── eval.html
 │   ├── eval.mjs
 │   ├── run.mjs
@@ -66,8 +73,8 @@ Evaluated with sliding windows (`window_size=1024`, `overlap=128`), `bidirection
 └── pyproject.toml
 ```
 
-> `data/`, `checkpoints/`, `export/` and `webgpu_eval/ort130/` are intentionally untracked — see
-> [Data & Weights](#data--weights) and [Browser evaluation](#3-onnx-export--browser-webgpu-verification).
+> `data/`, `checkpoints/`, `export/`, `dist/` and `webgpu_eval/ort130/` are intentionally untracked — see
+> [Data & Weights](#data--weights) and [ONNX Export & Browser Evaluation](#3-onnx-export--browser-webgpu-verification).
 
 ---
 
@@ -90,13 +97,13 @@ python -m bsb_detector.data.prepare_windows \
   --raw data/raw/cues.jsonl \
   --splits data/splits.json \
   --out-dir data/packed \
-  --model-id jhu-clsp/mmBERT-base
+  --model-id jhu-clsp/mmBERT-small
 ```
 
 ### 2. Training & Evaluation
 
 ```bash
-python -m bsb_detector.model.train --config configs/train.yaml
+python -m bsb_detector.model.train --config configs/train.yaml --eval-every-steps 577
 python -m bsb_detector.model.evaluate
 ```
 
@@ -139,7 +146,7 @@ const model = await AutoModelForTokenClassification.from_pretrained('wrinkle1146
 
 // Concatenate subtitle cues with "\n", slide 1024-token windows (overlap=128),
 // stitch per-token P(sponsor) via bidirectional_max_margin, average per cue,
-// and threshold at 0.90 (or 0.95 for <1% clean-video FP), then merge gap<=2s and drop <5s.
+// and threshold at 0.90 (or 0.95 conservatively), then merge gap<=2s and drop <5s.
 ```
 
 ---
@@ -150,7 +157,7 @@ None of these are tracked in git; `scripts/prepare_hf_release.py` stages the pub
 
 | Path | What | Where it goes |
 | --- | --- | --- |
-| `checkpoints/best/` | PyTorch checkpoint (615 MB) | not published — the HF model repo is ONNX-only |
+| `checkpoints/best/` | PyTorch checkpoint (~563 MB) | not published — the HF model repo is ONNX-only |
 | `export/` | ONNX fp32 / fp16 / int8 / q4f16 + tokenizer | Hugging Face **model** repo |
 | `data/snapshot/` | BilibiliSponsorBlock / SponsorBlock DB dump (contains hashed `userID`, `userAgent`, `UUID`) | **never published** |
 | `data/raw/`, `data/packed/` | subtitle cues + packed windows | **never published** (subtitle text) |
@@ -179,6 +186,6 @@ python -m bsb_detector.data.fetch_pipeline --cookies /path/to/www.bilibili.com_c
 ## License & Attribution
 
 - **Code** — MIT (see [`LICENSE`](LICENSE)).
-- **Model weights** — MIT, matching the base model [`jhu-clsp/mmBERT-base`](https://huggingface.co/jhu-clsp/mmBERT-base) (MIT). Only the ONNX exports are published; no PyTorch weights.
+- **Model weights** — MIT, matching the base model [`jhu-clsp/mmBERT-small`](https://huggingface.co/jhu-clsp/mmBERT-small) (MIT). Only the ONNX exports are published; no PyTorch weights.
 - **Annotations** — **CC BY-NC-SA 4.0**, inherited from the upstream segment databases. Attribution: segment data from [SponsorBlock](https://sponsor.ajay.app/) and [BilibiliSponsorBlock](https://github.com/hanydd/BilibiliSponsorBlock), licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) — non-commercial use only, and derivative datasets must be shared alike. BilibiliSponsorBlock's *code* is GPL-3.0; that is a software license and does not describe the annotation data.
 - **Subtitle transcripts** — not redistributed in this repository or on Hugging Face, and not licensed by this project; they remain the property of their respective uploaders. Fetching them from Bilibili is the user's own responsibility under Bilibili's terms of service.

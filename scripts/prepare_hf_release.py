@@ -30,7 +30,7 @@ language:
 - zh
 - en
 license: mit
-base_model: jhu-clsp/mmBERT-base
+base_model: jhu-clsp/mmBERT-small
 library_name: transformers.js
 pipeline_tag: token-classification
 datasets:
@@ -45,9 +45,9 @@ tags:
 
 # BSB Subtitle Sponsor Detector
 
-Fine-tuned `jhu-clsp/mmBERT-base` (0.31B bidirectional ModernBERT encoder) for detecting
+Fine-tuned `jhu-clsp/mmBERT-small` (0.14B bidirectional ModernBERT encoder) for detecting
 embedded sponsor segments in Bilibili video subtitles, packaged for in-browser WebGPU
-inference with `@huggingface/transformers`.
+and WASM inference with `@huggingface/transformers`.
 
 ## Links
 
@@ -55,20 +55,20 @@ inference with `@huggingface/transformers`.
 | --- | --- |
 | **Code, training & evaluation pipeline** | [__GITHUB_URL__](__GITHUB_URL__) |
 | **Labels dataset (no subtitle text)** | [__HF_DATASET_URL__](__HF_DATASET_URL__) |
-| **Base model** | [jhu-clsp/mmBERT-base](https://huggingface.co/jhu-clsp/mmBERT-base) |
+| **Base model** | [jhu-clsp/mmBERT-small](https://huggingface.co/jhu-clsp/mmBERT-small) |
 
 ## Key Files
 
 | File | Variant | Devices | Size |
 | --- | --- | --- | ---: |
-| `onnx/model_q4f16.onnx` + `.onnx_data` | hybrid 4-bit `GatherBlockQuantized` embeddings + 8-bit `MatMulNBits` backbone + fp16 head | WebGPU | ~232 MB |
-| `onnx/model_fp16.onnx` + `.onnx_data` | fp16 universal weights | WebGPU, WASM | ~616 MB |
-| `onnx/model_int8.onnx` + `.onnx_data` | dynamic int8 (`ai.onnx` `DynamicQuantizeLinear` + `MatMulInteger`) | WASM, WebGPU | ~368 MB |
-| `onnx/model.onnx` + `.onnx_data` | fp32 reference weights | WASM, WebGPU | ~1.23 GB |
+| `onnx/model_q4f16.onnx` + `.onnx_data` | hybrid 4-bit `GatherBlockQuantized` embeddings + 8-bit `MatMulNBits` backbone + fp16 head | WebGPU | ~103 MB |
+| `onnx/model_fp16.onnx` + `.onnx_data` | fp16 universal weights | WebGPU, WASM | ~282 MB |
+| `onnx/model_int8.onnx` + `.onnx_data` | dynamic int8 (`ai.onnx` `DynamicQuantizeLinear` + `MatMulInteger`, excluding `mlp/Wo` & head) | WASM, WebGPU | ~171 MB |
+| `onnx/model.onnx` + `.onnx_data` | fp32 reference weights | WASM, WebGPU | ~563 MB |
 
 Plus the shared files consumed alongside every variant:
 
-- `config.json` — `model_type: modernbert`, `id2label` = `{0: non_sponsor, 1: sponsor}`
+- `config.json` — `model_type: modernbert`, `hidden_size: 384`, `id2label` = `{0: non_sponsor, 1: sponsor}`
 - `tokenizer.json` / `tokenizer_config.json`
 - `postprocess.json`: sliding-window & cue stitching contract (`window_size=1024`,
   `window_overlap=128`, `stitch_policy=bidirectional_max_margin`, `recommended_threshold=0.90`)
@@ -96,23 +96,24 @@ const model = await AutoModelForTokenClassification.from_pretrained('__HF_REPO_I
 
 Concatenate subtitle cues with `"\\n"`, slide 1024-token windows (`overlap=128`), stitch
 per-token `P(sponsor)` with `bidirectional_max_margin`, average per cue, threshold at `0.90`
-(`0.95` for <1% clean-video false positives), then merge gaps `<= 2s` and drop spans `< 5s`.
+(`0.95` for conservative precision), then merge gaps `<= 2s` and drop spans `< 5s`.
 
 ## Test Metrics (1,363 videos @ threshold 0.90)
 
-- Cue F1: `0.9365` (Precision `0.9743`, Recall `0.9015`)
-- Span F1 (IoU >= 0.50): `0.8073` (`bili_cc` `0.8607`, `whisper` `0.6555`)
-- Span F1 (IoU >= 0.75): `0.7142` (`bili_cc` `0.8019`)
-- Boundary MAE: `2.882s`
-- Clean-video False Positive Rate: `1.27%` (`4 / 314`; `0.96%` at conservative threshold `0.95`)
-- Browser WebGPU latency (RTX 5070 Ti, `q4f16`): `43.9 ms` p50 / `45.9 ms` p95 per 1024-token window
+- Cue F1: `0.9328` (Precision `0.9759`, Recall `0.8933`)
+- Span F1 (IoU >= 0.50): `0.8239` (`bili_cc` `0.8782`, `whisper` `0.6712`)
+- Span F1 (IoU >= 0.75): `0.7292` (`bili_cc` `0.8170`)
+- Boundary MAE: `2.755s` (`bili_cc` `2.144s`)
+- Clean-video False Positive Rate: `0.64%` (`2 / 314` across thresholds `0.80–0.95`)
+- Browser WebGPU latency (RTX 4070 Ti, `q4f16`, `seq=1024`): `24.8 ms` p50 / `34.9 ms` p95 (`mean |Δp| = 0.00075`)
+- Browser WASM 4-thread latency (`int8`, dynamic sequence length): `848.3 ms` p50 / `1,189.5 ms` p95 (`mean |Δp| = 0.00055`)
 
 Metric reports are published in the code repository under
 [`docs/`](__GITHUB_URL__/tree/main/docs).
 
 ## Training Data & Licensing
 
-- **Weights: MIT**, matching the base model [`jhu-clsp/mmBERT-base`](https://huggingface.co/jhu-clsp/mmBERT-base) (MIT).
+- **Weights: MIT**, matching the base model [`jhu-clsp/mmBERT-small`](https://huggingface.co/jhu-clsp/mmBERT-small) (MIT).
 - **Training labels** come from the BilibiliSponsorBlock / SponsorBlock segment databases, which are
   licensed **CC BY-NC-SA 4.0** (non-commercial, share-alike, attribution required). If you need
   commercial use rights, obtain permission from the upstream projects.
@@ -122,7 +123,7 @@ Metric reports are published in the code repository under
 ## Limitations
 
 - Trained on Chinese-language Bilibili subtitles (`bili_cc` official/AI tracks and `whisper-base`
-  transcripts). Accuracy drops sharply on `whisper` transcripts (Span F1@0.5 `0.6555` vs `0.8607`).
+  transcripts). Accuracy drops on `whisper` transcripts (`Span F1@0.5` `0.6712` vs `0.8782`).
 - Sponsor segments are defined by crowd-sourced annotations; the model inherits their noise and
   their definition of "sponsor".
 - Not a moderation or legal-compliance tool. Do not use it to make claims about individual creators.

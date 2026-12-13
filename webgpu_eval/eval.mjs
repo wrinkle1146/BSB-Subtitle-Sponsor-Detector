@@ -15,10 +15,10 @@ const f16 = (h) => {
   return (s ? -1 : 1) * Math.pow(2, e - 15) * (1 + m / 1024);
 };
 
-async function evalVariant(dtype, device, dynamicLen, bundle) {
-  log(`loading export (${dtype}, ${device}, dynamic=${dynamicLen})…`);
+async function evalVariant(modelPath, dtype, device, dynamicLen, bundle) {
+  log(`loading ${modelPath} (${dtype}, ${device}, dynamic=${dynamicLen})…`);
   const t0 = performance.now();
-  const model = await T.AutoModelForTokenClassification.from_pretrained('export', { dtype, device });
+  const model = await T.AutoModelForTokenClassification.from_pretrained(modelPath, { dtype, device });
   const loadSeconds = +((performance.now() - t0) / 1000).toFixed(2);
   log(`${dtype} loaded in ${loadSeconds}s; running ${bundle.windows.length} windows…`);
 
@@ -101,12 +101,14 @@ async function main() {
     T.env.useBrowserCache = false;
     T.env.backends.onnx.wasm.wasmPaths = '/webgpu_eval/ort130/';
 
-    const gpu = await navigator.gpu.requestAdapter();
-    log(`adapter: ${gpu?.info?.vendor} ${gpu?.info?.architecture}`);
-    const bundle = await (await fetch('./test50.json')).json();
-    log(`loaded test50.json: ${bundle.videos.length} videos, ${bundle.windows.length} windows`);
-
     const params = new URLSearchParams(location.search);
+    const modelPath = params.get('model') || 'export';
+    const bundlePath = params.get('bundle') || './test50.json';
+    const gpu = await navigator.gpu?.requestAdapter().catch(() => null);
+    log(`adapter: ${gpu?.info?.vendor} ${gpu?.info?.architecture}`);
+    const bundle = await (await fetch(bundlePath)).json();
+    log(`loaded ${bundlePath}: ${bundle.videos.length} videos, ${bundle.windows.length} windows`);
+
     const device = params.get('device') || 'webgpu';
     const dynamicLen = params.get('dynamic') === '1';
     if (device === 'wasm') {
@@ -118,7 +120,7 @@ async function main() {
     const variants = {};
     for (const dt of dtypes) {
       try {
-        variants[dt] = await evalVariant(dt, device, dynamicLen, bundle);
+        variants[dt] = await evalVariant(modelPath, dt, device, dynamicLen, bundle);
       } catch (e) {
         variants[dt] = { fatal: String(e?.message || e) };
         log(`${dt} FAILED: ${variants[dt].fatal}`);

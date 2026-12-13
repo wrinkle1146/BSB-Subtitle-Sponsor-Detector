@@ -1,4 +1,4 @@
-"""Evaluate trained mmBERT-base checkpoint on validation and test splits."""
+"""Evaluate trained mmBERT-small checkpoint on validation and test splits."""
 
 from __future__ import annotations
 
@@ -16,6 +16,11 @@ from bsb_detector.model.postprocess import POSTPROCESS_DEFAULTS, evaluate_predic
 from bsb_detector.model.train import PackedWindowDataset, predict_video_cue_probs
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+
+# Recorded in the report. Do not derive this from the loaded model's `_name_or_path`:
+# `from_pretrained(<local dir>)` sets it to an absolute local path, which must not leak
+# into the published reports.
+BASE_MODEL_ID = "jhu-clsp/mmBERT-small"
 
 
 def _slice_eval(
@@ -76,7 +81,7 @@ def _collect_false_positives(
 
 
 def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Evaluate trained mmBERT-base sponsor detector.")
+    p = argparse.ArgumentParser(description="Evaluate trained mmBERT-small sponsor detector.")
     p.add_argument("--checkpoint", type=Path, default=REPO_ROOT / "checkpoints" / "best")
     p.add_argument("--packed-dir", type=Path, default=REPO_ROOT / "data" / "packed")
     p.add_argument("--out", type=Path, default=REPO_ROOT / "docs" / "mmbert-eval-report.json")
@@ -105,7 +110,7 @@ def main() -> None:
     test_probs = predict_video_cue_probs(model, test_ds, test_meta, args.batch_size, device, use_bf16)
 
     report: dict[str, Any] = {
-        "model": "jhu-clsp/mmBERT-base",
+        "model": BASE_MODEL_ID,
         "postprocess": POSTPROCESS_DEFAULTS,
         "val_sweep": [
             evaluate_predictions(val_meta, val_probs, threshold=t, merge_gap=merge_gap, min_dur=min_dur)

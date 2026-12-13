@@ -39,6 +39,8 @@ if (process.env.WEBGPU_DTYPES) queryParams.set('dtypes', process.env.WEBGPU_DTYP
 if (process.env.WEBGPU_DEVICE) queryParams.set('device', process.env.WEBGPU_DEVICE);
 if (process.env.WEBGPU_DYNAMIC) queryParams.set('dynamic', process.env.WEBGPU_DYNAMIC);
 if (process.env.WEBGPU_THREADS) queryParams.set('threads', process.env.WEBGPU_THREADS);
+if (process.env.WEBGPU_MODEL) queryParams.set('model', process.env.WEBGPU_MODEL);
+if (process.env.WEBGPU_BUNDLE) queryParams.set('bundle', process.env.WEBGPU_BUNDLE);
 const dtypesQuery = queryParams.toString() ? `?${queryParams.toString()}` : '';
 const outFile = process.env.WEBGPU_OUT || 'webgpu-raw.json';
 

@@ -1,4 +1,4 @@
-"""Train jhu-clsp/mmBERT-base token classification model on packed subtitle windows."""
+"""Train jhu-clsp/mmBERT-small token classification model on packed subtitle windows."""
 
 from __future__ import annotations
 
@@ -114,7 +114,7 @@ def build_optimizer(
 
 
 def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Train mmBERT-base sponsor segment detector.")
+    p = argparse.ArgumentParser(description="Train mmBERT-small sponsor segment detector.")
     p.add_argument("--config", type=Path, default=REPO_ROOT / "configs" / "train.yaml")
     p.add_argument("--packed-dir", type=Path, default=REPO_ROOT / "data" / "packed")
     p.add_argument("--output-dir", type=Path, default=REPO_ROOT / "checkpoints" / "best")

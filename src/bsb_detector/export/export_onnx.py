@@ -1,4 +1,4 @@
-"""Export mmBERT-base checkpoint to ONNX (fp32, fp16, and hybrid q4f16 for WebGPU)."""
+"""Export mmBERT checkpoint to ONNX (fp32, fp16, int8 for WASM, and hybrid q4f16 for WebGPU)."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ def export_model(checkpoint_dir: Path, output_dir: Path, seq_len: int = 1024) ->
     try:
         tokenizer = AutoTokenizer.from_pretrained(str(checkpoint_dir))
     except Exception:
-        tokenizer = AutoTokenizer.from_pretrained("jhu-clsp/mmBERT-base")
+        tokenizer = AutoTokenizer.from_pretrained("jhu-clsp/mmBERT-small")
     tokenizer.save_pretrained(str(output_dir))
     tok_cfg_path = output_dir / "tokenizer_config.json"
     if tok_cfg_path.exists():

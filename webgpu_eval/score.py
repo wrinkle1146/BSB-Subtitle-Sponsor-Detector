@@ -44,11 +44,12 @@ def score_variant(
 
 def main() -> None:
     p = argparse.ArgumentParser(description="Score browser WebGPU/WASM predictions on test50.")
+    p.add_argument("--bundle", type=Path, default=EVAL_DIR / "test50.json")
     p.add_argument("--raw", type=Path, default=EVAL_DIR / "webgpu-raw.json")
     p.add_argument("--out", type=Path, default=EVAL_DIR / "webgpu-acceptance.json")
     args = p.parse_args()
 
-    bundle = json.loads((EVAL_DIR / "test50.json").read_text(encoding="utf-8"))
+    bundle = json.loads(args.bundle.read_text(encoding="utf-8"))
     raw = json.loads(args.raw.read_text(encoding="utf-8"))
 
     videos = bundle["videos"]
