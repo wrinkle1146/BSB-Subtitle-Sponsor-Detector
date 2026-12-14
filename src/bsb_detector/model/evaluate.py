@@ -13,7 +13,7 @@ import torch
 from transformers import AutoModelForTokenClassification
 
 from bsb_detector.model.postprocess import POSTPROCESS_DEFAULTS, evaluate_predictions, merge_and_filter_cues
-from bsb_detector.model.train import PackedWindowDataset, predict_video_cue_probs
+from bsb_detector.model.train import PackedWindowDataset, predict_video_cue_probs, resolve_amp, resolve_device
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -86,13 +86,14 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--packed-dir", type=Path, default=REPO_ROOT / "data" / "packed")
     p.add_argument("--out", type=Path, default=REPO_ROOT / "docs" / "mmbert-eval-report.json")
     p.add_argument("--batch-size", type=int, default=16)
+    p.add_argument("--device", type=str, default="auto", choices=["auto", "cuda", "mps", "cpu"])
     return p.parse_args()
 
 
 def main() -> None:
     args = parse_args()
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    use_bf16 = device.type == "cuda"
+    device = resolve_device(args.device)
+    use_amp, amp_dtype = resolve_amp(device, "bf16")
 
     model = AutoModelForTokenClassification.from_pretrained(args.checkpoint).to(device)
     merge_gap = float(POSTPROCESS_DEFAULTS["merge_gap_seconds"])
@@ -102,12 +103,12 @@ def main() -> None:
     val_ds = PackedWindowDataset(args.packed_dir / "val_windows.npz")
     with (args.packed_dir / "val_meta.pkl").open("rb") as f:
         val_meta = pickle.load(f)
-    val_probs = predict_video_cue_probs(model, val_ds, val_meta, args.batch_size, device, use_bf16)
+    val_probs = predict_video_cue_probs(model, val_ds, val_meta, args.batch_size, device, use_amp, amp_dtype)
 
     test_ds = PackedWindowDataset(args.packed_dir / "test_windows.npz")
     with (args.packed_dir / "test_meta.pkl").open("rb") as f:
         test_meta = pickle.load(f)
-    test_probs = predict_video_cue_probs(model, test_ds, test_meta, args.batch_size, device, use_bf16)
+    test_probs = predict_video_cue_probs(model, test_ds, test_meta, args.batch_size, device, use_amp, amp_dtype)
 
     report: dict[str, Any] = {
         "model": BASE_MODEL_ID,
