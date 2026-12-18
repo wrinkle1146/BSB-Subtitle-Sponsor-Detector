@@ -10,6 +10,9 @@ const evalDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = dirname(evalDir);
 const port = Number(process.env.WEBGPU_EVAL_PORT || 18781);
 const cdpPort = Number(process.env.WEBGPU_EVAL_CDP_PORT || 18782);
+// Optional external endpoint (e.g. a host-side relay when Chrome runs on Windows
+// while this script runs in WSL). Falls back to the local CDP port.
+const cdpConnect = process.env.WEBGPU_CDP_CONNECT || `http://127.0.0.1:${cdpPort}`;
 
 // CHROME_PATH wins; otherwise probe the usual per-platform install locations.
 const CHROME_CANDIDATES = [
@@ -33,7 +36,7 @@ if (!chromePath) {
 // login data. Override with WEBGPU_PROFILE_DIR if you want a throwaway profile.
 const profileDir = process.env.WEBGPU_PROFILE_DIR
   || join(homedir(), '.cache', 'bsb-detector', 'chrome-profile');
-fs.mkdirSync(profileDir, { recursive: true });
+if (!/^[A-Za-z]:[\\/]/.test(profileDir)) fs.mkdirSync(profileDir, { recursive: true });
 const queryParams = new URLSearchParams();
 if (process.env.WEBGPU_DTYPES) queryParams.set('dtypes', process.env.WEBGPU_DTYPES);
 if (process.env.WEBGPU_DEVICE) queryParams.set('device', process.env.WEBGPU_DEVICE);
@@ -90,7 +93,7 @@ const chrome = spawn(
 let ok = false;
 for (let i = 0; i < 60 && !ok; i++) {
   await new Promise((r) => setTimeout(r, 500));
-  try { ok = (await fetch(`http://127.0.0.1:${cdpPort}/json/version`)).ok; } catch {}
+  try { ok = (await fetch(`${cdpConnect}/json/version`)).ok; } catch {}
 }
 if (!ok) {
   console.error('CDP failed to start');
@@ -99,7 +102,7 @@ if (!ok) {
   process.exit(1);
 }
 
-const browser = await chromium.connectOverCDP(`http://127.0.0.1:${cdpPort}`);
+const browser = await chromium.connectOverCDP(cdpConnect);
 const context = browser.contexts()[0] ?? (await browser.newContext());
 const page = await context.newPage();
 const consoleMsgs = [];

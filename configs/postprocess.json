@@ -1,7 +1,7 @@
 {
   "cue_aggregation": "mean",
   "threshold_target": "cue",
-  "merge_gap_seconds": 2.0,
+  "merge_gap_seconds": 6.0,
   "min_duration_seconds": 5.0,
   "window_size": 1024,
   "window_overlap": 128,

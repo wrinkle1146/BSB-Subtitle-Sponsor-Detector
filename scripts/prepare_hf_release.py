@@ -96,17 +96,20 @@ const model = await AutoModelForTokenClassification.from_pretrained('__HF_REPO_I
 
 Concatenate subtitle cues with `"\\n"`, slide 1024-token windows (`overlap=128`), stitch
 per-token `P(sponsor)` with `bidirectional_max_margin`, average per cue, threshold at `0.90`
-(`0.95` for conservative precision), then merge gaps `<= 2s` and drop spans `< 5s`.
+(`0.95` for conservative precision), then merge gaps `<= 6s` and drop spans `< 5s`.
 
 ## Test Metrics (1,363 videos @ threshold 0.90)
 
-- Cue F1: `0.9328` (Precision `0.9759`, Recall `0.8933`)
-- Span F1 (IoU >= 0.50): `0.8239` (`bili_cc` `0.8782`, `whisper` `0.6712`)
-- Span F1 (IoU >= 0.75): `0.7292` (`bili_cc` `0.8170`)
-- Boundary MAE: `2.755s` (`bili_cc` `2.144s`)
-- Clean-video False Positive Rate: `0.64%` (`2 / 314` across thresholds `0.80–0.95`)
-- Browser WebGPU latency (RTX 4070 Ti, `q4f16`, `seq=1024`): `24.8 ms` p50 / `34.9 ms` p95 (`mean |Δp| = 0.00075`)
-- Browser WASM 4-thread latency (`int8`, dynamic sequence length): `848.3 ms` p50 / `1,189.5 ms` p95 (`mean |Δp| = 0.00055`)
+Trained on 26,911 videos (22,619 `bili_cc` + 7,018 `whisper`; `whisper` side transcribed with
+`faster-whisper large-v3-turbo` sequential VAD decoding).
+
+- Cue F1: `0.9432` (Precision `0.9765`, Recall `0.9122`)
+- Span F1 (IoU >= 0.50): `0.9267` (`bili_cc` `0.9323`, `whisper` `0.9087`)
+- Span F1 (IoU >= 0.75): `0.8872` (`bili_cc` `0.8916`)
+- Boundary MAE: `1.905s` (`bili_cc` `1.838s`)
+- Clean-video False Positive Rate: `1.27%` (`4 / 314` at threshold `0.90`; `3–4 / 314` across thresholds `0.80–0.95`)
+- Browser WebGPU latency (RTX 4070 Ti, `q4f16`, `seq=1024`): `24.5 ms` p50 / `27.9 ms` p95 (`mean |Δp| = 0.00074`); `fp16`: `23.9 ms` / `28.3 ms` (`0.00020`)
+- Browser WASM 4-thread latency (`int8`, dynamic sequence length): `894.5 ms` p50 / `952.8 ms` p95 (`mean |Δp| = 0.00072`)
 
 Metric reports are published in the code repository under
 [`docs/`](__GITHUB_URL__/tree/main/docs).
@@ -122,8 +125,9 @@ Metric reports are published in the code repository under
 
 ## Limitations
 
-- Trained on Chinese-language Bilibili subtitles (`bili_cc` official/AI tracks and `whisper-base`
-  transcripts). Accuracy drops on `whisper` transcripts (`Span F1@0.5` `0.6712` vs `0.8782`).
+- Trained on Chinese-language Bilibili subtitles (`bili_cc` official/AI tracks and
+  `faster-whisper large-v3-turbo` transcripts). Accuracy is lower on `whisper` transcripts
+  (`Span F1@0.5` `0.9087` vs `0.9323` on `bili_cc`).
 - Sponsor segments are defined by crowd-sourced annotations; the model inherits their noise and
   their definition of "sponsor".
 - Not a moderation or legal-compliance tool. Do not use it to make claims about individual creators.
@@ -182,7 +186,7 @@ Each line of `data/{split}.jsonl.gz` is one video:
 }
 ```
 
-- `source`: `bili_cc` (Bilibili CC/AI subtitle track) or `whisper` (local `whisper-base` transcript).
+- `source`: `bili_cc` (Bilibili CC/AI subtitle track) or `whisper` (local `faster-whisper large-v3-turbo` transcript).
 - `label_tier`: annotation quality tier (`v1`, `v0_hv`, `clean_v1`, `clean_v0_hv`); `clean_*` videos have no positives.
 - `cues`: subtitle cue timings only — `text` is intentionally absent.
 - `positives`: sponsor segments in seconds, aligned to the cue timeline.

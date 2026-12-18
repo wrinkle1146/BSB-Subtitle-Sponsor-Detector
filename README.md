@@ -10,30 +10,31 @@ In-browser sponsor segment detector for Bilibili video subtitles, powered by fin
 
 ## Benchmark Summary (1,363 Held-Out Test Videos)
 
-Evaluated with sliding windows (`window_size=1024`, `overlap=128`), `bidirectional_max_margin` stitching, cue-level mean probability aggregation, `merge_gap=2.0s`, and `min_duration=5.0s`:
+Trained on `26,911` videos (the original `10,909` plus `16,002` `votes == 0` additions); all `7,018` non-CC `whisper` transcripts were re-transcribed with `faster-whisper large-v3-turbo` (sequential VAD, `beam_size=3`). Evaluated on `1,363` held-out test videos with sliding windows (`window_size=1024`, `overlap=128`), `bidirectional_max_margin` stitching, cue-level mean probability aggregation, **`merge_gap=6.0s`**, and `min_duration=5.0s`:
 
 | Metric | `@thr = 0.90` (Recommended) | `@thr = 0.85` (Balanced) | `@thr = 0.95` (Conservative) |
 | --- | ---: | ---: | ---: |
-| **Cue F1** (`P / R`) | `0.9328` (`0.9759 / 0.8933`) | `0.9359` | `0.9250` |
-| **Span F1 @ IoU 0.50 (All)** | `0.8239` | `0.8268` | `0.8187` |
-| **Span F1 @ IoU 0.50 (`bili_cc`)** | `0.8782` | — | `0.8748` |
-| **Span F1 @ IoU 0.50 (`whisper`)** | `0.6712` | — | `0.6622` |
-| **Span F1 @ IoU 0.75 (All / `bili_cc`)** | `0.7292` / `0.8170` | `0.7316` | `0.7198` / `0.8094` |
-| **Boundary MAE** | `2.755 s` (`2.144 s` on `bili_cc`) | `2.749 s` | `2.995 s` |
-| **Clean-Video False Positive Rate** | `0.64%` (`2 / 314`) | `0.64%` (`2 / 314`) | `0.64%` (`2 / 314`) |
+| **Cue F1** (`P / R`) | `0.9432` (`0.9765 / 0.9122`) | `0.9452` (`0.9704 / 0.9213`) | `0.9374` (`0.9856 / 0.8936`) |
+| **Span F1 @ IoU 0.50 (All)** | `0.9267` | `0.9296` | `0.9226` |
+| **Span F1 @ IoU 0.50 (`bili_cc`)** | `0.9323` | — | `0.9253` |
+| **Span F1 @ IoU 0.50 (`whisper`)** | `0.9087` | — | `0.9142` |
+| **Span F1 @ IoU 0.75 (All / `bili_cc`)** | `0.8872` / `0.8916` | `0.8920` | `0.8755` / `0.8771` |
+| **Boundary MAE** | `1.905 s` (`1.838 s` on `bili_cc`) | `1.894 s` | `2.118 s` |
+| **Clean-Video False Positive Rate** | `1.27%` (`4 / 314`) | `1.27%` (`4 / 314`) | `0.96%` (`3 / 314`) |
 
-> Compared against our prior [`jhu-clsp/mmBERT-base`](https://huggingface.co/jhu-clsp/mmBERT-base) baseline (`Span F1@0.5 = 0.8073`, `clean FP = 4/314`), `mmBERT-small` reduces backbone overfitting (`110M → 42M` backbone params), raises `Span F1@0.5` by **`+1.66 pp`**, halves clean-video false positives, and shrinks ONNX footprint by **~55%**.
+> Compared with the previous `10.9k`-video `mmBERT-small` release (`Span F1@0.5 = 0.8239`, `Span F1@0.75 = 0.7292`, `MAE = 2.755 s`, clean FP `0.64%`), the rebuilt test set with `large-v3-turbo` transcripts plus `merge_gap=6.0s` raises `Span F1@0.5` to `0.9267` (`+10.28 pp`) and `Span F1@0.75` to `0.8872`. Same-test ablations (old checkpoint on the new turbo test set: `Span F1@0.5 = 0.9211` at `gap=6s`) show the gain comes mainly from ASR replacement + merge-gap tuning; retraining on turbo transcripts adds `+0.56 pp`.
 
 ### Chrome Browser Runtimes (50-Video Acceptance)
 
 | Variant / Backend | Artifact Size | Load Time | Latency (`p50 / p95`) | Mean `\|Δp\|` vs PyTorch | Cue / Span F1@0.5 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `q4f16` · WebGPU (RTX 4070 Ti, `seq=1024`) | `102.6 MB` | `1.53 s` | `24.8 / 34.9 ms` | `0.00075` | `0.9756 / 0.8101` |
-| `fp16` · WebGPU (RTX 4070 Ti, `seq=1024`) | `282.0 MB` | `2.13 s` | `23.4 / 26.7 ms` | `0.00032` | `0.9750 / 0.8101` |
-| `int8` · WASM 4-thread SIMD (`COOP/COEP`, dynamic `vlen`) | `171.2 MB` | `1.63 s` | `848.3 / 1,189.5 ms` | `0.00055` | `0.9740 / 0.8101` |
+| `q4f16` · WebGPU (RTX 4070 Ti, `seq=1024`) | `102.6 MB` | `2.44 s` | `24.5 / 27.9 ms` | `0.00074` | `0.9770 / 0.9859` |
+| `fp16` · WebGPU (RTX 4070 Ti, `seq=1024`) | `282.0 MB` | `3.13 s` | `23.9 / 28.3 ms` | `0.00020` | `0.9753 / 0.9444` |
+| `int8` · WASM 4-thread SIMD (`COOP/COEP`, dynamic `vlen`) | `171.2 MB` | `2.89 s` | `894.5 / 952.8 ms` | `0.00072` | `0.9757 / 0.9444` |
 
-> - Pure 4-bit RTN quantization of ModernBERT's GeGLU/Wqkv backbone degrades accuracy. For WebGPU (`q4f16`), compressing only `tok_embeddings` (`Gather`) to 4-bit and keeping backbone `MatMul`s in 8-bit `MatMulNBits` cuts size to `102.6 MB` (`97.8 MiB`) with minimal drift (`0.00075`).
-> - Because ORT WASM lacks `GatherBlockQuantized`, `model_int8.onnx` uses standard `ai.onnx` `DynamicQuantizeLinear` + `MatMulInteger` (`QUInt8`, per-channel) while keeping GeGLU `mlp/Wo` projections and `classifier` in `fp32` (`mean |Δp| = 0.00055`, `0 / 15` clean FP, zero accuracy loss vs PyTorch).
+> - Browser numbers are from the rebuilt `test50` acceptance bundle (same 50 video IDs: 45 `whisper` with turbo transcripts + 5 `bili_cc`, `182` windows), scored with `merge_gap=6.0s`. PyTorch reference on that bundle: Cue `0.9769`, Span@0.5 `0.9444`, Span@0.75 `0.9444`, MAE `1.479 s`, `0` clean FP. On this small subset the `q4f16` run merges two fragmented boundary spans / recovers one near-threshold span (`Span P / R = 1.0000 / 0.9722` vs PyTorch `0.9444 / 0.9444`) while staying within `0.00074` mean probability drift; `fp16` and `int8` match PyTorch span F1.
+> - Pure 4-bit RTN quantization of ModernBERT's GeGLU/Wqkv backbone degrades accuracy. For WebGPU (`q4f16`), compressing only `tok_embeddings` (`Gather`) to 4-bit and keeping backbone `MatMul`s in 8-bit `MatMulNBits` cuts size to `102.6 MB` (`97.8 MiB`) with minimal drift (`0.00074`).
+> - Because ORT WASM lacks `GatherBlockQuantized`, `model_int8.onnx` uses standard `ai.onnx` `DynamicQuantizeLinear` + `MatMulInteger` (`QUInt8`, per-channel) while keeping GeGLU `mlp/Wo` projections and `classifier` in `fp32` (`mean |Δp| = 0.00072`, `0 / 15` clean FP).
 
 ---
 
@@ -89,13 +90,8 @@ pip install -e ".[train,export]"
 ### 1. Data Preparation (if rebuilding from SponsorBlock dump)
 
 ```bash
-# Expected inputs (all untracked):
-#   data/snapshot/extracted/*.csv   BilibiliSponsorBlock / SponsorBlock database dump
-#   data/raw/cues.jsonl             fetched subtitle cues + aligned sponsor segments
-#   data/splits.json                uploader/video-disjoint train/val/test video IDs
 python -m bsb_detector.data.prepare_windows \
-  --raw data/raw/cues.jsonl \
-  --splits data/splits.json \
+  --splits-dir data/splits \
   --out-dir data/packed \
   --model-id jhu-clsp/mmBERT-small
 ```
@@ -146,7 +142,7 @@ const model = await AutoModelForTokenClassification.from_pretrained('wrinkle1146
 
 // Concatenate subtitle cues with "\n", slide 1024-token windows (overlap=128),
 // stitch per-token P(sponsor) via bidirectional_max_margin, average per cue,
-// and threshold at 0.90 (or 0.95 conservatively), then merge gap<=2s and drop <5s.
+// and threshold at 0.90 (or 0.95 conservatively), then merge gap<=6s and drop <5s.
 ```
 
 ---
@@ -157,7 +153,7 @@ None of these are tracked in git; `scripts/prepare_hf_release.py` stages the pub
 
 | Path | What | Where it goes |
 | --- | --- | --- |
-| `checkpoints/best/` | PyTorch checkpoint (~563 MB) | not published — the HF model repo is ONNX-only |
+| `checkpoints/best/` | PyTorch checkpoint (~537 MB) | not published — the HF model repo is ONNX-only |
 | `export/` | ONNX fp32 / fp16 / int8 / q4f16 + tokenizer | Hugging Face **model** repo |
 | `data/snapshot/` | BilibiliSponsorBlock / SponsorBlock DB dump (contains hashed `userID`, `userAgent`, `UUID`) | **never published** |
 | `data/raw/`, `data/packed/` | subtitle cues + packed windows | **never published** (subtitle text) |

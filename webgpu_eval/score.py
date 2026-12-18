@@ -15,6 +15,7 @@ REPO_ROOT = EVAL_DIR.parent
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from bsb_detector.model.postprocess import (  # noqa: E402
+    POSTPROCESS_DEFAULTS,
     aggregate_cue_probs,
     evaluate_predictions,
     stitch_bidirectional_token_probs,
@@ -39,7 +40,13 @@ def score_variant(
         c_p = aggregate_cue_probs(tok_p, v["cue_spans"])
         v_list.append(v)
         p_list.append(c_p)
-    return evaluate_predictions(v_list, p_list, threshold=thr)
+    return evaluate_predictions(
+        v_list,
+        p_list,
+        threshold=thr,
+        merge_gap=float(POSTPROCESS_DEFAULTS["merge_gap_seconds"]),
+        min_dur=float(POSTPROCESS_DEFAULTS["min_duration_seconds"]),
+    )
 
 
 def main() -> None:

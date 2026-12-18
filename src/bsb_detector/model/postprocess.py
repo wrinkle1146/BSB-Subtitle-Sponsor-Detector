@@ -8,7 +8,7 @@ import numpy as np
 POSTPROCESS_DEFAULTS: dict[str, Any] = {
     "cue_aggregation": "mean",
     "threshold_target": "cue",
-    "merge_gap_seconds": 2.0,
+    "merge_gap_seconds": 6.0,
     "min_duration_seconds": 5.0,
     "window_size": 1024,
     "window_overlap": 128,
@@ -72,7 +72,7 @@ def merge_and_filter_cues(
     cues: list[dict[str, Any]],
     cue_probs: np.ndarray | list[float],
     threshold: float,
-    merge_gap: float = 2.0,
+    merge_gap: float = 6.0,
     min_dur: float = 5.0,
 ) -> list[tuple[float, float]]:
     """Threshold per-cue probabilities, merge close gaps, and drop short spans."""
@@ -148,7 +148,7 @@ def evaluate_predictions(
     videos: list[dict[str, Any]],
     cue_probs_list: list[np.ndarray | list[float]],
     threshold: float,
-    merge_gap: float = 2.0,
+    merge_gap: float = 6.0,
     min_dur: float = 5.0,
 ) -> dict[str, Any]:
     """Compute cue-level, span-level (IoU@0.5/0.75), MAE, and clean-video FP metrics."""

@@ -28,9 +28,8 @@
 node_modules/
 webgpu_eval/ort130/
 webgpu_eval/.profile*/
-webgpu_eval/test50.json
-webgpu_eval/webgpu-raw.json
-webgpu_eval/webgpu-acceptance.json
+webgpu_eval/test50*.json
+webgpu_eval/webgpu-*.json
 webgpu_eval/wasm-*.json
 
 # Python / training logs / OS
